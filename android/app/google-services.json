@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "803370465188",
+    "project_id": "tecxion-orientacion-campus",
+    "storage_bucket": "tecxion-orientacion-campus.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:803370465188:android:047c08d382d1899d9ff331",
+        "android_client_info": {
+          "package_name": "com.tecsup.tecxion.orientacion"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "803370465188-2c1c82icgi9613vl9it3ofp3r7aliu18.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.tecsup.tecxion.orientacion",
+            "certificate_hash": "c49fe93c000bf2e21f4b25f8629e1bd39ecaf7f4"
+          }
+        },
+        {
+          "client_id": "803370465188-mki9p6ts6gdn6ds1o3dl7nct4la5k54l.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyALno0x2CMrpsZ-uykFmwwZP_MsUUOyApA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "803370465188-mki9p6ts6gdn6ds1o3dl7nct4la5k54l.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "803370465188-0h09pviss3ljnhgou0kmtlsugu41d4m1.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.tecxionFlutter"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

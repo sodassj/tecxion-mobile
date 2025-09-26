@@ -1,0 +1,41 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "tecxion-orientacion-campus",
+          "appId": "1:803370465188:android:047c08d382d1899d9ff331",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "tecxion-orientacion-campus",
+          "configurations": {
+            "android": "1:803370465188:android:047c08d382d1899d9ff331",
+            "ios": "1:803370465188:ios:790c26a69204d8049ff331",
+            "macos": "1:803370465188:ios:790c26a69204d8049ff331",
+            "web": "1:803370465188:web:e7bffbd6a8f4be1e9ff331",
+            "windows": "1:803370465188:web:c1a26731eccb86f69ff331"
+          }
+        }
+      }
+    }
+  },
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "ignore": [
+        "node_modules",
+        ".git",
+        "firebase-debug.log",
+        "firebase-debug.*.log",
+        "*.local"
+      ],
+      "predeploy": [
+       
+      ]
+    }
+  ]
+}
