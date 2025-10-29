@@ -12,7 +12,8 @@ class CampusMapWidget extends StatefulWidget {
   State<CampusMapWidget> createState() => _CampusMapWidgetState();
 }
 
-class _CampusMapWidgetState extends State<CampusMapWidget> {
+class _CampusMapWidgetState extends State<CampusMapWidget>
+    with TickerProviderStateMixin {
   // 📍 Coordenadas de Tecsup Santa Anita
   final LatLng _tecsupLocation = const LatLng(-12.0454831, -76.9523000);
   LatLng _mapCenter = const LatLng(-12.0454831, -76.9523000);
@@ -29,80 +30,173 @@ class _CampusMapWidgetState extends State<CampusMapWidget> {
   // 📍 Lista de salones
   final List<Map<String, dynamic>> _salones = [
     {
-      'name': 'Salón A101',
+      'name': 'Pabellón 6B',
       'desc': 'Salón de informática básica',
-      'location': LatLng(-12.0447000, -76.9520000),
+      'location': LatLng(-12.0447300, -76.9520000),
       'image': 'assets/images/polideportivo.png',
     },
     {
       'name': 'Salón B201',
       'desc': 'Laboratorio de electrónica',
-      'location': LatLng(-12.0451000, -76.9528000),
+      'location': LatLng(-12.0451400, -76.9528000),
       'image': 'assets/images/polideportivo.png',
     },
     {
-      'name': 'Salón C301',
+      'name': 'Pabellón 8',
       'desc': 'Aula de programación avanzada',
-      'location': LatLng(-12.0443000, -76.9526000),
+      'location': LatLng(-12.0444000, -76.9525200),
       'image': 'assets/images/polideportivo.png',
     },
     {
       'name': 'Biblioteca',
       'desc': 'Biblioteca central del campus',
-      'location': LatLng(-12.0449000, -76.9529000),
+      'location': LatLng(-12.044980, -76.952839),
       'image': 'assets/images/biblioteca.png',
     },
     {
-      'name': 'Cafetería',
-      'desc': 'Zona de descanso y comida',
-      'location': LatLng(-12.0448000, -76.9515000),
+      'name': 'TECSUP Informes',
+      'desc': 'Oficina de atención al estudiante',
+      'location': LatLng(-12.04490, -76.951517),
       'image': 'assets/images/polideportivo.png',
     },
     {
-      'name': 'Estacionamiento',
+      'name': 'Estacionamiento 1',
       'desc': 'Zona de parqueo',
-      'location': LatLng(-12.0453000, -76.9530000),
+      'location': LatLng(-12.045500, -76.953041),
       'image': 'assets/images/estacionamiento.png',
     },
     {
       'name': 'Auditorio',
       'desc': 'Espacio para conferencias y charlas',
-      'location': LatLng(-12.0445000, -76.9532000),
+      'location': LatLng(-12.0447400, -76.9527669),
       'image': 'assets/images/auditorio.png',
     },
     {
-      'name': 'Polideportivo',
+      'name': 'Pabellón 9',
       'desc': 'Área deportiva y de recreación',
-      'location': LatLng(-12.0440000, -76.9530000),
+      'location': LatLng(-12.0440500, -76.9532300),
       'image': 'assets/images/polideportivo.png',
     },
     {
-      'name': 'Administración',
-      'desc': 'Oficinas administrativas del campus',
-      'location': LatLng(-12.044296, -76.952877),
+      'name': 'Pabellón 7',
+      'desc': 'Laboratorio de redes y telecomunicaciones',
+      'location': LatLng(-12.044450, -76.952877),
       'image': 'assets/images/polideportivo.png',
     },
     {
-      'name': 'Laboratorio de Robótica',
+      'name': 'Pabellón 8C',
       'desc': 'Laboratorio especializado en proyectos de robótica',
-      'location': LatLng(-12.0442000, -76.9523000),
+      'location': LatLng(-12.0443200, -76.9520490),
       'image': 'assets/images/polideportivo.png',
     },
     {
-      'name': 'Enfermería',
-      'desc': 'Centro de atención médica',
-      'location': LatLng(-12.0446000, -76.9516000),
+      'name': 'Comedor Estudiantil',
+      'desc': 'Lugar para almorzar y socializar',
+      'location': LatLng(-12.0449769, -76.9523972),
+      'image': 'assets/images/polideportivo.png',
+    },
+    // 🔽 Aquí los 10 nuevos 🔽
+    {
+      'name': 'Pabellón 15',
+      'desc': 'Laboratorio de Tecnología Digital',
+      'location': LatLng(-12.0436100, -76.9531655),
+      'image': 'assets/images/polideportivo.png',
+    },
+    {
+      'name': 'FAB LAB',
+      'desc': 'Laboratorio de Fabricación Digital',
+      'location': LatLng(-12.043717, -76.953365),
+      'image': 'assets/images/polideportivo.png',
+    },
+    {
+      'name': 'Pabellón 10',
+      'desc': 'Laboratorio de Innovación y Emprendimiento',
+      'location': LatLng(-12.0438109, -76.9528887),
+      'image': 'assets/images/polideportivo.png',
+    },
+    {
+      'name': 'Pabellón 4',
+      'desc': 'Laboratorio de diseño mecánico',
+      'location': LatLng(-12.0447061, -76.9532285),
+      'image': 'assets/images/polideportivo.png',
+    },
+    {
+      'name': 'Pabellón 6A',
+      'desc': 'LaboratorioS de ciencias básicas',
+      'location': LatLng(-12.044712, -76.952494),
+      'image': 'assets/images/polideportivo.png',
+    },
+    {
+      'name': 'Pabellón 16',
+      'desc': 'Clases de gestión empresarial',
+      'location': LatLng(-12.043440, -76.952950),
+      'image': 'assets/images/polideportivo.png',
+    },
+    {
+      'name': 'Pabellón 11',
+      'desc': 'Laboratorio de innovación tecnológica',
+      'location': LatLng(-12.0436972, -76.9522100),
+      'image': 'assets/images/polideportivo.png',
+    },
+    {
+      'name': 'Pabellón 12',
+      'desc': 'Aulas de desarrollo de software',
+      'location': LatLng(-12.0433000, -76.9523900),
+      'image': 'assets/images/polideportivo.png',
+    },
+    {
+      'name': 'Pabellón 13',
+      'desc': 'Laboratorio de inteligencia artificial',
+      'location': LatLng(-12.043000, -76.952388),
+      'image': 'assets/images/polideportivo.png',
+    },
+    {
+      'name': 'Polideportivo',
+      'desc': 'Centro de investigación aplicada',
+      'location': LatLng(-12.043900, -76.953700),
       'image': 'assets/images/polideportivo.png',
     },
   ];
 
+  // 🔹 Funciones auxiliares para colores e iconos de los salones
+  Color _getMarkerColor(String name) {
+    String nameLower = name.toLowerCase();
+    if (nameLower.contains('pabellón')) return Color(0xFF2196F3);
+    if (nameLower.contains('biblioteca')) return Color(0xFF4CAF50);
+    if (nameLower.contains('auditorio')) return Color(0xFF9C27B0);
+    if (nameLower.contains('comedor')) return Color(0xFFFF9800);
+    if (nameLower.contains('estacionamiento')) return Color(0xFF607D8B);
+    if (nameLower.contains('informes')) return Color(0xFF3F51B5);
+    return Color(0xFFF44336);
+  }
+
+  IconData _getMarkerIcon(String name) {
+    String nameLower = name.toLowerCase();
+    if (nameLower.contains('biblioteca')) return Icons.auto_stories;
+    if (nameLower.contains('auditorio')) return Icons.theater_comedy;
+    if (nameLower.contains('comedor')) return Icons.restaurant_menu;
+    if (nameLower.contains('estacionamiento')) return Icons.local_parking;
+    if (nameLower.contains('informes')) return Icons.info_outline;
+    return Icons.location_on;
+  }
+
   // 📍 Polyline de ruta
   List<LatLng> _polylinePoints = [];
+
+  // Animación
+  AnimationController? _animationController;
+  Animation<LatLng>? _animation;
 
   @override
   void initState() {
     super.initState();
     _getCurrentLocation();
+  }
+
+  @override
+  void dispose() {
+    _animationController?.dispose();
+    super.dispose();
   }
 
   // ✅ Obtener ubicación en tiempo real
@@ -236,10 +330,18 @@ class _CampusMapWidgetState extends State<CampusMapWidget> {
           options: const FitBoundsOptions(padding: EdgeInsets.all(40)),
         );
 
-        // Animar estudiante
-        _moverEstudiantePorRuta(ruta);
+        // Notificación de inicio
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Rumbo a ${salon['name']} 🎯'),
+            duration: const Duration(seconds: 2),
+          ),
+        );
 
-        // Mostrar info
+        // Animación suave y alerta al llegar
+        _moverEstudiantePorRuta(ruta, nombreDestino: salon['name']);
+
+        // Mostrar info del salón
         showDialog(
           context: context,
           builder: (_) => AlertDialog(
@@ -283,13 +385,65 @@ class _CampusMapWidgetState extends State<CampusMapWidget> {
     }
   }
 
-  // ✅ Animar estudiante
-  Future<void> _moverEstudiantePorRuta(List<LatLng> ruta) async {
-    for (final punto in ruta) {
-      await Future.delayed(const Duration(milliseconds: 500));
-      setState(() {
-        _currentPosition = punto;
-      });
+  // ✅ Animación optimizada del estudiante con TweenSequence
+  Future<void> _moverEstudiantePorRuta(
+    List<LatLng> ruta, {
+    String? nombreDestino,
+  }) async {
+    if (ruta.isEmpty) return;
+
+    _animationController?.dispose();
+    _animationController = AnimationController(
+      vsync: this,
+      duration: Duration(milliseconds: ruta.length * 500),
+    );
+
+    // Crear TweenSequence
+    List<TweenSequenceItem<LatLng>> items = [];
+    for (int i = 0; i < ruta.length - 1; i++) {
+      final start = ruta[i];
+      final end = ruta[i + 1];
+      items.add(
+        TweenSequenceItem(
+          tween: LatLngTween(begin: start, end: end),
+          weight: 1,
+        ),
+      );
+    }
+
+    _animation =
+        TweenSequence(items).animate(
+          CurvedAnimation(parent: _animationController!, curve: Curves.linear),
+        )..addListener(() {
+          setState(() {
+            _currentPosition = _animation!.value;
+          });
+        });
+
+    await _animationController!.forward();
+
+    // ✅ Al llegar al destino
+    if (nombreDestino != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('¡Has llegado a $nombreDestino! 🎯'),
+          duration: const Duration(seconds: 3),
+        ),
+      );
+
+      showDialog(
+        context: context,
+        builder: (_) => AlertDialog(
+          title: const Text('Destino alcanzado'),
+          content: Text('¡Has llegado a $nombreDestino!'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cerrar'),
+            ),
+          ],
+        ),
+      );
     }
   }
 
@@ -298,8 +452,16 @@ class _CampusMapWidgetState extends State<CampusMapWidget> {
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
-        backgroundColor: Colors.blueAccent,
         title: const Text('Mapa de Tecsup'),
+        flexibleSpace: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              colors: [Color(0xFF1565C0), Color(0xFF0D47A1), Color(0xFF0A2472)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+          ),
+        ),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(50),
           child: Padding(
@@ -308,7 +470,7 @@ class _CampusMapWidgetState extends State<CampusMapWidget> {
               controller: _searchController,
               onSubmitted: _searchLocation,
               decoration: InputDecoration(
-                hintText: 'Buscar salón, coordenadas o dirección...',
+                hintText: 'Buscar salón, coordenadas o pabellón...',
                 filled: true,
                 fillColor: Colors.white,
                 suffixIcon: IconButton(
@@ -352,59 +514,197 @@ class _CampusMapWidgetState extends State<CampusMapWidget> {
           ),
           MarkerLayer(
             markers: [
-              // Tecsup
+              // Tecsup - Marcador principal reducido
               Marker(
                 point: _tecsupLocation,
-                width: 60,
-                height: 60,
+                width: 30,
+                height: 30,
                 child: GestureDetector(
                   onTap: () {
                     showDialog(
                       context: context,
                       builder: (_) => AlertDialog(
-                        title: const Text('TECSUP Santa Anita'),
-                        content: Image.asset(
-                          'assets/images/tecsup_entrada1.png',
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        title: Row(
+                          children: [
+                            Icon(
+                              Icons.school,
+                              color: Colors.blueAccent,
+                              size: 18,
+                            ),
+                            SizedBox(width: 8),
+                            Text('Entrada Principal'),
+                          ],
+                        ),
+                        content: ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: Image.asset(
+                            'assets/images/tecsup_entrada1.png',
+                            fit: BoxFit.cover,
+                          ),
                         ),
                         actions: [
                           TextButton(
                             onPressed: () => Navigator.pop(context),
+                            style: TextButton.styleFrom(
+                              foregroundColor: Colors.blueAccent,
+                            ),
                             child: const Text('Cerrar'),
                           ),
                         ],
                       ),
                     );
                   },
-                  child: const Icon(Icons.school, color: Colors.red, size: 40),
-                ),
-              ),
-              // Salones
-              for (var salon in _salones)
-                Marker(
-                  point: salon['location'],
-                  width: 60,
-                  height: 60,
-                  child: GestureDetector(
-                    onTap: () {
-                      _generarRuta(salon);
-                    },
-                    child: const Icon(
-                      Icons.location_city,
-                      color: Colors.orange,
-                      size: 35,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.blueAccent, width: 3),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.3),
+                          spreadRadius: 1.5,
+                          blurRadius: 6,
+                          offset: Offset(0, 3),
+                        ),
+                      ],
+                    ),
+                    child: ClipOval(
+                      child: Image.asset(
+                        'assets/images/tecsup_entrada1.png',
+                        fit: BoxFit.cover,
+                      ),
                     ),
                   ),
                 ),
-              // Estudiante
+              ),
+
+              // Salones - Marcadores mejorados con colores e íconos dinámicos
+              for (int i = 0; i < _salones.length; i++)
+                Marker(
+                  point: _salones[i]['location'],
+                  width: 35,
+                  height: 55,
+                  child: GestureDetector(
+                    onTap: () => _generarRuta(_salones[i]),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // 🔹 Círculo / Ícono dinámico
+                        Container(
+                          width: 30,
+                          height: 30,
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                _getMarkerColor(_salones[i]['name']),
+                                _getMarkerColor(
+                                  _salones[i]['name'],
+                                ).withOpacity(0.8),
+                              ],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ),
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Colors.white, width: 2),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.2),
+                                blurRadius: 6,
+                                offset: Offset(0, 3),
+                              ),
+                            ],
+                          ),
+                          child: Center(
+                            child:
+                                _salones[i]['name']
+                                    .toString()
+                                    .toLowerCase()
+                                    .contains('pabellón')
+                                ? Text(
+                                    _salones[i]['name']
+                                        .toString()
+                                        .replaceAll(
+                                          RegExp(
+                                            r'pabellón',
+                                            caseSensitive: false,
+                                          ),
+                                          '',
+                                        )
+                                        .trim(),
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w900,
+                                    ),
+                                  )
+                                : Icon(
+                                    _getMarkerIcon(_salones[i]['name']),
+                                    color: Colors.white,
+                                    size: 16,
+                                  ),
+                          ),
+                        ),
+
+                        const SizedBox(height: 2),
+                      ],
+                    ),
+                  ),
+                ),
+
+              // Estudiante - Marcador reducido
               if (_currentPosition != null)
                 Marker(
                   point: _currentPosition!,
-                  width: 60,
-                  height: 60,
-                  child: const Icon(
-                    Icons.person_pin_circle,
-                    color: Colors.blue,
-                    size: 40,
+                  width: 50,
+                  height: 50,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Container(
+                        width: 50,
+                        height: 50,
+                        decoration: BoxDecoration(
+                          color: Colors.blue.withOpacity(0.2),
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      Container(
+                        width: 35,
+                        height: 35,
+                        decoration: BoxDecoration(
+                          color: Colors.blue.withOpacity(0.4),
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      // Foto del estudiante
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: Colors.blueAccent,
+                            width: 3,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.blue.withOpacity(0.5),
+                              spreadRadius: 1.5,
+                              blurRadius: 6,
+                              offset: Offset(0, 1.5),
+                            ),
+                          ],
+                        ),
+                        child: ClipOval(
+                          child: Image.asset(
+                            'assets/images/boy.png',
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
             ],
@@ -425,4 +725,17 @@ class _CampusMapWidgetState extends State<CampusMapWidget> {
       ),
     );
   }
+}
+
+// Tween para LatLng (FlutterMap no tiene Tween nativo)
+class LatLngTween extends Tween<LatLng> {
+  LatLngTween({LatLng? begin, LatLng? end}) : super(begin: begin, end: end);
+
+  @override
+  LatLng lerp(double t) => LatLng(
+    lerpDouble(begin!.latitude, end!.latitude, t)!,
+    lerpDouble(begin!.longitude, end!.longitude, t)!,
+  );
+
+  double? lerpDouble(double a, double b, double t) => a + (b - a) * t;
 }
