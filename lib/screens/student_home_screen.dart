@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'welcome_screen.dart';
 import 'package:tecxion_flutter/widgets/campus_map.dart';
+import '../rutas_page.dart';
 
 class StudentHomeScreen extends StatefulWidget {
   const StudentHomeScreen({super.key});
@@ -68,7 +69,7 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
     if (user != null) {
       setState(() {
         _userName = user.displayName ?? 'Estudiante TECSUP';
-        _userCareer = 'Ingeniería de Software'; // Simulado
+        _userCareer = 'Diseño y Desarrollo de Software'; // Simulado
         _userSemester = 'VI Semestre'; // Simulado
         _favoriteLocations = ['Biblioteca', 'Laboratorio 301', 'Cafetería'];
         _recentRoutes = [
@@ -464,12 +465,14 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
     return const CampusMapWidget();
   }
 
+  // 🔹 Vista completa de Rutas en StudentHomeScreen
   Widget _buildRoutesView() {
     return Container(
       margin: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // 🔹 Sección “Mis Rutas” con botón principal
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
@@ -483,60 +486,68 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
                 ),
               ],
             ),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF1565C0).withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: const Icon(
-                    Icons.route,
-                    color: Color(0xFF1565C0),
-                    size: 24,
-                  ),
-                ),
-                const SizedBox(width: 16),
-                const Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Mis Rutas',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF1565C0),
-                        ),
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF1565C0).withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                      Text(
-                        'Rutas personalizadas y recientes',
-                        style: TextStyle(color: Colors.grey, fontSize: 14),
+                      child: const Icon(
+                        Icons.route,
+                        color: Color(0xFF1565C0),
+                        size: 24,
                       ),
-                    ],
-                  ),
-                ),
-                ElevatedButton.icon(
-                  onPressed: () => _createNewRoute(),
-                  icon: const Icon(Icons.add, size: 16),
-                  label: const Text('Nueva'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF1565C0),
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
                     ),
+                    const SizedBox(width: 16),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Mis Rutas',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF1565C0),
+                            ),
+                          ),
+                          Text(
+                            'Rutas personalizadas y recientes',
+                            style: TextStyle(color: Colors.grey, fontSize: 14),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 16),
+
+                // 🔹 Botón “Ver Rutas”
+                _buildStyledButton(
+                  context: context,
+                  label: "Ver Rutas",
+                  subtitle: "Sincronizar con la API",
+                  icon: Icons.map,
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const RutasPage()),
                   ),
+                  isPrimary: true,
                 ),
               ],
             ),
           ),
 
-          const SizedBox(height: 20),
+          const SizedBox(height: 24),
 
-          // Rutas recientes
-          Text(
+          // 🔹 Rutas recientes
+          const Text(
             'Rutas Recientes',
             style: TextStyle(
               fontSize: 16,
@@ -544,28 +555,34 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
               color: Colors.white,
             ),
           ),
-
           const SizedBox(height: 12),
 
           Expanded(
-            child: ListView.builder(
-              itemCount: _recentRoutes.length,
-              itemBuilder: (context, index) {
-                final route = _recentRoutes[index];
-                return _buildRouteCard(
-                  from: route['from'],
-                  to: route['to'],
-                  time: route['time'],
-                  onTap: () => _selectRoute(route),
-                );
-              },
-            ),
+            child: _recentRoutes.isEmpty
+                ? const Center(
+                    child: Text(
+                      "No hay rutas recientes",
+                      style: TextStyle(color: Colors.white70),
+                    ),
+                  )
+                : ListView.builder(
+                    itemCount: _recentRoutes.length,
+                    itemBuilder: (context, index) {
+                      final route = _recentRoutes[index];
+                      return _buildRouteCard(
+                        from: route['from'],
+                        to: route['to'],
+                        time: route['time'],
+                        onTap: () => _selectRoute(route),
+                      );
+                    },
+                  ),
           ),
 
           const SizedBox(height: 20),
 
-          // Rutas favoritas
-          Text(
+          // 🔹 Lugares favoritos
+          const Text(
             'Lugares Favoritos',
             style: TextStyle(
               fontSize: 16,
@@ -573,7 +590,6 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
               color: Colors.white,
             ),
           ),
-
           const SizedBox(height: 12),
 
           Wrap(
@@ -588,6 +604,81 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
     );
   }
 
+  // 🔹 Botón estilizado reutilizable
+  Widget _buildStyledButton({
+    required BuildContext context,
+    required String label,
+    required String subtitle,
+    required IconData icon,
+    required VoidCallback onPressed,
+    bool isPrimary = false,
+  }) {
+    return GestureDetector(
+      onTap: onPressed,
+      child: Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: isPrimary ? const Color(0xFF1565C0) : Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.1),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: isPrimary
+                    ? Colors.white.withOpacity(0.15)
+                    : const Color(0xFF1565C0).withOpacity(0.1),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(
+                icon,
+                color: isPrimary ? Colors.white : const Color(0xFF1565C0),
+                size: 24,
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: isPrimary ? Colors.white : const Color(0xFF1565C0),
+                    ),
+                  ),
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      color: isPrimary ? Colors.white70 : Colors.grey[600],
+                      fontSize: 14,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(
+              Icons.arrow_forward_ios,
+              color: isPrimary ? Colors.white : const Color(0xFF1565C0),
+              size: 18,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // 🔹 Tarjetas de rutas recientes
   Widget _buildRouteCard({
     required String from,
     required String to,
@@ -654,6 +745,7 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
     );
   }
 
+  // 🔹 Chips de favoritos
   Widget _buildFavoriteChip(String location) {
     return GestureDetector(
       onTap: () => _navigateToFavorite(location),
@@ -1173,15 +1265,6 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
     );
   }
 
-  void _createNewRoute() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('🗺️ Creador de rutas próximamente'),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
-  }
-
   void _selectRoute(Map<String, dynamic> route) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -1349,122 +1432,4 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
       ),
     );
   }
-}
-
-// Painter personalizado para el mapa del estudiante
-class StudentCampusMapPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()..style = PaintingStyle.fill;
-
-    // Dibujar edificios con más detalles
-    paint.color = Colors.grey[300]!;
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(
-          size.width * 0.1,
-          size.height * 0.2,
-          size.width * 0.25,
-          size.height * 0.3,
-        ),
-        const Radius.circular(8),
-      ),
-      paint,
-    );
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(
-          size.width * 0.4,
-          size.height * 0.1,
-          size.width * 0.3,
-          size.height * 0.25,
-        ),
-        const Radius.circular(8),
-      ),
-      paint,
-    );
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(
-          size.width * 0.65,
-          size.height * 0.35,
-          size.width * 0.25,
-          size.height * 0.2,
-        ),
-        const Radius.circular(8),
-      ),
-      paint,
-    );
-
-    // Dibujar caminos principales
-    paint.color = Colors.grey[400]!;
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(0, size.height * 0.45, size.width, size.height * 0.08),
-        const Radius.circular(4),
-      ),
-      paint,
-    );
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(size.width * 0.35, 0, size.width * 0.08, size.height),
-        const Radius.circular(4),
-      ),
-      paint,
-    );
-
-    // Áreas verdes más definidas
-    paint.color = Colors.green[200]!;
-    canvas.drawCircle(
-      Offset(size.width * 0.2, size.height * 0.7),
-      size.width * 0.08,
-      paint,
-    );
-    canvas.drawCircle(
-      Offset(size.width * 0.8, size.height * 0.2),
-      size.width * 0.06,
-      paint,
-    );
-  }
-
-  @override
-  bool shouldRepaint(CustomPainter oldDelegate) => false;
-}
-
-// Painter para rutas activas
-class RoutePainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = Colors.blue[600]!
-      ..strokeWidth = 4
-      ..style = PaintingStyle.stroke;
-
-    final path = Path();
-
-    // Dibujar ruta desde la ubicación actual hasta el destino
-    path.moveTo(size.width * 0.5, size.height * 0.4);
-    path.quadraticBezierTo(
-      size.width * 0.6,
-      size.height * 0.2,
-      size.width * 0.7,
-      size.height * 0.4,
-    );
-
-    // Efecto de línea discontinua
-    final dashPaint = Paint()
-      ..color = Colors.blue[600]!
-      ..strokeWidth = 4
-      ..style = PaintingStyle.stroke;
-
-    canvas.drawPath(path, dashPaint);
-
-    // Dibujar puntos de ruta
-    paint.style = PaintingStyle.fill;
-    canvas.drawCircle(Offset(size.width * 0.5, size.height * 0.4), 6, paint);
-    canvas.drawCircle(Offset(size.width * 0.7, size.height * 0.4), 6, paint);
-  }
-
-  @override
-  bool shouldRepaint(CustomPainter oldDelegate) => false;
 }

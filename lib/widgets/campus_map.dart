@@ -395,7 +395,7 @@ class _CampusMapWidgetState extends State<CampusMapWidget>
     _animationController?.dispose();
     _animationController = AnimationController(
       vsync: this,
-      duration: Duration(milliseconds: ruta.length * 500),
+      duration: const Duration(seconds: 20),
     );
 
     // Crear TweenSequence
@@ -450,37 +450,72 @@ class _CampusMapWidgetState extends State<CampusMapWidget>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        centerTitle: true,
-        title: const Text('Mapa de Tecsup'),
-        flexibleSpace: Container(
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(100),
+        child: Container(
           decoration: const BoxDecoration(
             gradient: LinearGradient(
-              colors: [Color(0xFF1565C0), Color(0xFF0D47A1), Color(0xFF0A2472)],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
+              colors: [Color(0xFF1565C0), Color(0xFF0D47A1), Color(0xFF0A2472)],
             ),
           ),
-        ),
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(50),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 6.0),
-            child: TextField(
-              controller: _searchController,
-              onSubmitted: _searchLocation,
-              decoration: InputDecoration(
-                hintText: 'Buscar salón, coordenadas o pabellón...',
-                filled: true,
-                fillColor: Colors.white,
-                suffixIcon: IconButton(
-                  icon: const Icon(Icons.search),
-                  onPressed: () => _searchLocation(_searchController.text),
+          child: SafeArea(
+            child: Container(
+              // 🔹 Añadido
+              width:
+                  double.infinity, // 🔹 Hace que el fondo cubra todo el ancho
+              height:
+                  double.infinity, // 🔹 Hace que el fondo cubra todo el alto
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  // 🔹 Mismo gradiente aplicado también aquí
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color(0xFF1565C0),
+                    Color(0xFF0D47A1),
+                    Color(0xFF0A2472),
+                  ],
                 ),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide: BorderSide.none,
-                ),
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Text(
+                    'Mapa de Tecsup',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8.0,
+                      vertical: 6.0,
+                    ),
+                    child: TextField(
+                      controller: _searchController,
+                      onSubmitted: _searchLocation,
+                      decoration: InputDecoration(
+                        hintText: 'Buscar salón, coordenadas o pabellón...',
+                        hintStyle: const TextStyle(color: Colors.black54),
+                        filled: true,
+                        fillColor: Colors.white,
+                        suffixIcon: IconButton(
+                          icon: const Icon(Icons.search, color: Colors.black87),
+                          onPressed: () =>
+                              _searchLocation(_searchController.text),
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: BorderSide.none,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
