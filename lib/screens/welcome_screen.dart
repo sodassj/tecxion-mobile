@@ -6,7 +6,6 @@ import 'package:flutter_signin_button/flutter_signin_button.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'student_home_screen.dart';
-import '../rutas_page.dart';
 
 class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key});
@@ -218,18 +217,6 @@ class _WelcomeScreenState extends State<WelcomeScreen>
           ),
 
           const SizedBox(height: 12),
-
-          _buildStyledButton(
-            context: context,
-            label: "Ver Rutas",
-            subtitle: "Sincronizar con la API",
-            icon: Icons.map,
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => RutasPage()),
-            ),
-            isPrimary: true, // Puedes ponerlo como principal
-          ),
 
           // Botón de registro
           _buildStyledButton(
