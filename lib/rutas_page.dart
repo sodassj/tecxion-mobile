@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'api_service.dart';
+import 'widgets/campus_map.dart'; // 👈 Importar el widget del mapa
 
 class RutasPage extends StatefulWidget {
   const RutasPage({super.key});
@@ -243,8 +244,16 @@ class _RutasPageState extends State<RutasPage> {
                   Expanded(
                     child: ElevatedButton(
                       onPressed: () {
-                        // Aquí puedes agregar navegación o más acciones
-                        Navigator.pop(context);
+                        // 🔥 AQUÍ: Navegar al mapa con la ruta seleccionada
+                        Navigator.pop(context); // Cerrar el modal
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => Scaffold(
+                              body: CampusMapWidget(rutaInicial: ruta),
+                            ),
+                          ),
+                        );
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.blue.shade600,

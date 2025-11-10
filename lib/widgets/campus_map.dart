@@ -4,16 +4,35 @@ import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import '../api_service.dart'; // 👈 Importar tu ApiService
 
 // ============================================================================
 // MODELO DE DATOS
 // ============================================================================
+
+class Classroom {
+  final String name;
+  final String description;
+  final LatLng location;
+  final String floor;
+  final String? imagePath;
+
+  Classroom({
+    required this.name,
+    required this.description,
+    required this.location,
+    required this.floor,
+    this.imagePath,
+  });
+}
+
 class CampusLocation {
   final String name;
   final String description;
   final LatLng location;
   final String imagePath;
   final LocationCategory category;
+  final List<Classroom>? classrooms;
 
   CampusLocation({
     required this.name,
@@ -21,7 +40,10 @@ class CampusLocation {
     required this.location,
     required this.imagePath,
     required this.category,
+    this.classrooms,
   });
+
+  bool get hasClassrooms => classrooms != null && classrooms!.isNotEmpty;
 }
 
 enum LocationCategory {
@@ -58,7 +80,7 @@ class LocationService {
     return Geolocator.getPositionStream(
       locationSettings: const LocationSettings(
         accuracy: LocationAccuracy.high,
-        distanceFilter: 5,
+        distanceFilter: 1,
       ),
     );
   }
@@ -125,11 +147,15 @@ class RouteResult {
   final List<LatLng> points;
   final double distance;
   final double duration;
+  final String? origenNombre;
+  final String? destinoNombre;
 
   RouteResult({
     required this.points,
     required this.distance,
     required this.duration,
+    this.origenNombre,
+    this.destinoNombre,
   });
 
   String get formattedDistance {
@@ -198,7 +224,10 @@ class LocationStyles {
 // WIDGET PRINCIPAL
 // ============================================================================
 class CampusMapWidget extends StatefulWidget {
-  const CampusMapWidget({super.key});
+  // 🔥 Nuevo: recibir una ruta opcional desde otra página
+  final Ruta? rutaInicial;
+
+  const CampusMapWidget({super.key, this.rutaInicial});
 
   @override
   State<CampusMapWidget> createState() => _CampusMapWidgetState();
@@ -206,17 +235,14 @@ class CampusMapWidget extends StatefulWidget {
 
 class _CampusMapWidgetState extends State<CampusMapWidget>
     with TickerProviderStateMixin {
-  // Configuración
   static const String _accessToken =
       'pk.eyJ1Ijoic29kYXNzaiIsImEiOiJjbWZ6czEzYXcwNXlzMm1vanptejI2ZjR2In0.k_BaG3BpPmZxh8MFThhCFQ';
   static const LatLng _tecsupLocation = LatLng(-12.0454519, -76.9523071);
 
-  // Controladores
   late final MapController _mapController;
   late final TextEditingController _searchController;
   late final RouteService _routeService;
 
-  // Estado
   LatLng _mapCenter = _tecsupLocation;
   LatLng? _currentPosition;
   List<LatLng> _routePoints = [];
@@ -225,11 +251,9 @@ class _CampusMapWidgetState extends State<CampusMapWidget>
   bool _isNavigating = false;
   bool _showLocationsList = false;
 
-  // Animación
-  AnimationController? _navigationController;
-  Animation<LatLng>? _positionAnimation;
+  AnimationController? _smoothMoveController;
+  Animation<LatLng>? _smoothMoveAnimation;
 
-  // Datos
   late final List<CampusLocation> _locations;
 
   @override
@@ -240,14 +264,61 @@ class _CampusMapWidgetState extends State<CampusMapWidget>
     _routeService = RouteService(_accessToken);
     _initializeLocations();
     _startLocationTracking();
+
+    // 🔥 Si recibimos una ruta inicial, trazarla automáticamente
+    if (widget.rutaInicial != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _loadRutaFromAPI(widget.rutaInicial!);
+      });
+    }
   }
 
   @override
   void dispose() {
     _mapController.dispose();
     _searchController.dispose();
-    _navigationController?.dispose();
+    _smoothMoveController?.dispose();
     super.dispose();
+  }
+
+  // 🔥 NUEVA FUNCIÓN: Cargar ruta desde API
+  Future<void> _loadRutaFromAPI(Ruta ruta) async {
+    try {
+      // Convertir coordenadas de la API a LatLng
+      final points = ruta.coordenadas
+          .map((coord) => LatLng(coord['lat']!, coord['lng']!))
+          .toList();
+
+      if (points.isEmpty) {
+        _showErrorSnackbar('La ruta no tiene coordenadas válidas');
+        return;
+      }
+
+      setState(() {
+        _routePoints = points;
+        _isNavigating = true;
+        _currentRoute = RouteResult(
+          points: points,
+          distance: ruta.distancia ?? 0,
+          duration: (ruta.tiempoEstimado ?? 0) * 60.0, // convertir min a seg
+          origenNombre: ruta.origenNombre,
+          destinoNombre: ruta.destinoNombre,
+        );
+      });
+
+      // Ajustar vista para mostrar toda la ruta
+      final bounds = LatLngBounds.fromPoints(points);
+      _mapController.fitBounds(
+        bounds,
+        options: const FitBoundsOptions(padding: EdgeInsets.all(60)),
+      );
+
+      _showSuccessSnackbar(
+        'Ruta cargada: ${ruta.origenNombre ?? "Origen"} → ${ruta.destinoNombre ?? "Destino"}',
+      );
+    } catch (e) {
+      _showErrorSnackbar('Error al cargar la ruta: $e');
+    }
   }
 
   void _initializeLocations() {
@@ -265,6 +336,32 @@ class _CampusMapWidgetState extends State<CampusMapWidget>
         location: const LatLng(-12.0447300, -76.9520000),
         imagePath: 'assets/images/polideportivo.png',
         category: LocationCategory.classroom,
+        classrooms: [
+          Classroom(
+            name: 'Aula 6B-101',
+            description: 'Laboratorio de Programación I',
+            location: const LatLng(-12.0447280, -76.9520020),
+            floor: '1er Piso',
+          ),
+          Classroom(
+            name: 'Aula 6B-102',
+            description: 'Laboratorio de Base de Datos',
+            location: const LatLng(-12.0447290, -76.9520040),
+            floor: '1er Piso',
+          ),
+          Classroom(
+            name: 'Aula 6B-201',
+            description: 'Laboratorio de Desarrollo Web',
+            location: const LatLng(-12.0447310, -76.9520020),
+            floor: '2do Piso',
+          ),
+          Classroom(
+            name: 'Aula 6B-202',
+            description: 'Laboratorio de Redes',
+            location: const LatLng(-12.0447320, -76.9520040),
+            floor: '2do Piso',
+          ),
+        ],
       ),
       CampusLocation(
         name: 'Administración',
@@ -279,6 +376,26 @@ class _CampusMapWidgetState extends State<CampusMapWidget>
         location: const LatLng(-12.0444000, -76.9525200),
         imagePath: 'assets/images/polideportivo.png',
         category: LocationCategory.classroom,
+        classrooms: [
+          Classroom(
+            name: 'Aula 8-101',
+            description: 'Programación Avanzada',
+            location: const LatLng(-12.0443980, -76.9525220),
+            floor: '1er Piso',
+          ),
+          Classroom(
+            name: 'Aula 8-102',
+            description: 'Inteligencia Artificial',
+            location: const LatLng(-12.0443990, -76.9525240),
+            floor: '1er Piso',
+          ),
+          Classroom(
+            name: 'Aula 8-201',
+            description: 'Machine Learning',
+            location: const LatLng(-12.0444010, -76.9525220),
+            floor: '2do Piso',
+          ),
+        ],
       ),
       CampusLocation(
         name: 'Biblioteca',
@@ -338,10 +455,77 @@ class _CampusMapWidgetState extends State<CampusMapWidget>
       ),
       CampusLocation(
         name: 'Pabellón 7',
-        description: 'Laboratorio de redes y telecomunicaciones',
+        description: 'Laboratorios de Software y Redes',
         location: const LatLng(-12.0444483, -76.9529576),
-        imagePath: 'assets/images/polideportivo.png',
+        imagePath: 'assets/images/pabellon7.png',
         category: LocationCategory.classroom,
+        classrooms: [
+          Classroom(
+            name: 'Laboratorio 701',
+            description: 'Laboratorio de Construcción y Pruebas de Software',
+            location: const LatLng(-12.0444051, -76.9527207),
+            floor: '1er Piso',
+            imagePath: 'assets/images/lab701.png',
+          ),
+          Classroom(
+            name: 'Laboratorio 702',
+            description: 'Laboratorio de Redes y Telecomunicaciones',
+            location: const LatLng(-12.0444040, -76.9527764),
+            floor: '1er Piso',
+            imagePath: 'assets/images/lab702.png',
+          ),
+          Classroom(
+            name: 'Soporte Técnico',
+            description: 'Soporte técnico para Tecnología Digital',
+            location: const LatLng(-12.0444006, -76.9528246),
+            floor: '1er Piso',
+            imagePath: 'assets/images/lab7soportetec.png',
+          ),
+          Classroom(
+            name: 'Sala de profesores',
+            description: 'Sala de profesores de Tecnología Digital',
+            location: const LatLng(-12.0443956, -76.9528653),
+            floor: '1er Piso',
+            imagePath: 'assets/images/lab7salaprofesores.png',
+          ),
+          Classroom(
+            name: 'Laboratorio 703',
+            description: 'Laboratorio de Desarrollo de Software',
+            location: const LatLng(-12.0443933, -76.9529085),
+            floor: '1er Piso',
+            imagePath: 'assets/images/lab703.png',
+          ),
+          Classroom(
+            name: 'Laboratorio 704',
+            description:
+                'Laboratorio de Desarrollo de Aplicaciones en Internet',
+            location: const LatLng(-12.0443927, -76.9529655),
+            floor: '1er Piso',
+            imagePath: 'assets/images/lab704.png',
+          ),
+          Classroom(
+            name: 'Laboratorio 705',
+            description: 'Laboratorio de Redes',
+            location: const LatLng(-12.0443899, -76.9530269),
+            floor: '1er Piso',
+            imagePath: 'assets/images/lab705.png',
+          ),
+          Classroom(
+            name: 'Laboratorio 706',
+            description:
+                'Laboratorio de Desarrollo de Aplicaciones en Internet',
+            location: const LatLng(-12.0443881, -76.9530917),
+            floor: '1er Piso',
+            imagePath: 'assets/images/lab706.png',
+          ),
+          Classroom(
+            name: 'Laboratorio 707',
+            description: 'Laboratorio de Desarrollo de Soluciones en la Nube',
+            location: const LatLng(-12.0443873, -76.9531521),
+            floor: '1er Piso',
+            imagePath: 'assets/images/lab707.png',
+          ),
+        ],
       ),
       CampusLocation(
         name: 'Pabellón 8C',
@@ -349,6 +533,20 @@ class _CampusMapWidgetState extends State<CampusMapWidget>
         location: const LatLng(-12.0442913, -76.9520392),
         imagePath: 'assets/images/polideportivo.png',
         category: LocationCategory.classroom,
+        classrooms: [
+          Classroom(
+            name: 'Lab 8C-101',
+            description: 'Robótica Básica',
+            location: const LatLng(-12.0442893, -76.9520412),
+            floor: '1er Piso',
+          ),
+          Classroom(
+            name: 'Lab 8C-102',
+            description: 'Mecatrónica',
+            location: const LatLng(-12.0442903, -76.9520432),
+            floor: '1er Piso',
+          ),
+        ],
       ),
       CampusLocation(
         name: 'Comedor Estudiantil',
@@ -475,17 +673,74 @@ class _CampusMapWidgetState extends State<CampusMapWidget>
   void _startLocationTracking() {
     LocationService.getPositionStream().listen((position) {
       if (mounted) {
-        setState(() {
-          _currentPosition = LatLng(position.latitude, position.longitude);
-        });
+        final newPosition = LatLng(position.latitude, position.longitude);
+
+        if (_currentPosition != null) {
+          _smoothTransition(_currentPosition!, newPosition);
+        } else {
+          setState(() {
+            _currentPosition = newPosition;
+          });
+        }
+
+        if (_isNavigating && _selectedLocation != null) {
+          _checkArrival(newPosition);
+        }
       }
     });
+  }
+
+  void _smoothTransition(LatLng from, LatLng to) {
+    _smoothMoveController?.dispose();
+    _smoothMoveController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 800),
+    );
+
+    _smoothMoveAnimation =
+        LatLngTween(begin: from, end: to).animate(
+          CurvedAnimation(
+            parent: _smoothMoveController!,
+            curve: Curves.easeInOut,
+          ),
+        )..addListener(() {
+          if (mounted) {
+            setState(() {
+              _currentPosition = _smoothMoveAnimation!.value;
+            });
+          }
+        });
+
+    _smoothMoveController!.forward();
+  }
+
+  void _checkArrival(LatLng currentPos) {
+    if (_selectedLocation == null && _routePoints.isEmpty) return;
+
+    final destination = _routePoints.isNotEmpty
+        ? _routePoints.last
+        : _selectedLocation!.location;
+
+    final distance = _calculateDistance(currentPos, destination);
+
+    if (distance < 10) {
+      _stopNavigation();
+      _showArrivalDialog(_currentRoute?.destinoNombre ?? 'Destino');
+    }
+  }
+
+  double _calculateDistance(LatLng pos1, LatLng pos2) {
+    return Geolocator.distanceBetween(
+      pos1.latitude,
+      pos1.longitude,
+      pos2.latitude,
+      pos2.longitude,
+    );
   }
 
   Future<void> _searchLocation(String query) async {
     if (query.trim().isEmpty) return;
 
-    // Buscar por coordenadas
     final parts = query.split(',');
     if (parts.length == 2) {
       try {
@@ -496,7 +751,6 @@ class _CampusMapWidgetState extends State<CampusMapWidget>
       } catch (_) {}
     }
 
-    // Buscar en ubicaciones del campus
     final location = _locations.firstWhere(
       (loc) => loc.name.toLowerCase().contains(query.toLowerCase()),
       orElse: () => _locations.first,
@@ -507,7 +761,6 @@ class _CampusMapWidgetState extends State<CampusMapWidget>
       return;
     }
 
-    // Buscar con geocoding
     _showLoadingSnackbar('Buscando ubicación...');
     final result = await _routeService.geocodeAddress(query);
     if (result != null) {
@@ -544,7 +797,6 @@ class _CampusMapWidgetState extends State<CampusMapWidget>
       _isNavigating = true;
     });
 
-    // Ajustar vista al recorrido
     final bounds = LatLngBounds.fromPoints(route.points);
     _mapController.fitBounds(
       bounds,
@@ -552,53 +804,6 @@ class _CampusMapWidgetState extends State<CampusMapWidget>
     );
 
     _showSuccessSnackbar('Navegación iniciada hacia ${destination.name}');
-    _animateNavigation(route.points, destination.name);
-  }
-
-  Future<void> _animateNavigation(
-    List<LatLng> points,
-    String destinationName,
-  ) async {
-    if (points.isEmpty) return;
-
-    _navigationController?.dispose();
-    _navigationController = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 25),
-    );
-
-    final items = <TweenSequenceItem<LatLng>>[];
-    for (int i = 0; i < points.length - 1; i++) {
-      items.add(
-        TweenSequenceItem(
-          tween: LatLngTween(begin: points[i], end: points[i + 1]),
-          weight: 1,
-        ),
-      );
-    }
-
-    _positionAnimation =
-        TweenSequence(items).animate(
-          CurvedAnimation(
-            parent: _navigationController!,
-            curve: Curves.easeInOut,
-          ),
-        )..addListener(() {
-          if (mounted) {
-            setState(() {
-              _currentPosition = _positionAnimation!.value;
-            });
-          }
-        });
-
-    await _navigationController!.forward();
-
-    if (mounted) {
-      _showArrivalDialog(destinationName);
-      setState(() {
-        _isNavigating = false;
-      });
-    }
   }
 
   void _stopNavigation() {
@@ -607,7 +812,6 @@ class _CampusMapWidgetState extends State<CampusMapWidget>
       _routePoints.clear();
       _currentRoute = null;
     });
-    _navigationController?.stop();
     _showInfoSnackbar('Navegación detenida');
   }
 
@@ -626,10 +830,6 @@ class _CampusMapWidgetState extends State<CampusMapWidget>
     }
   }
 
-  // ============================================================================
-  // UI HELPERS
-  // ============================================================================
-
   void _showLocationDetails(CampusLocation location) {
     showModalBottomSheet(
       context: context,
@@ -642,8 +842,43 @@ class _CampusMapWidgetState extends State<CampusMapWidget>
           Navigator.pop(context);
           _startNavigation(location);
         },
+        onClassroomSelected: (classroom) {
+          Navigator.pop(context);
+          _navigateToClassroom(location, classroom);
+        },
       ),
     );
+  }
+
+  Future<void> _navigateToClassroom(
+    CampusLocation pabellon,
+    Classroom classroom,
+  ) async {
+    final start = _currentPosition ?? _tecsupLocation;
+
+    _showLoadingSnackbar('Calculando ruta a ${classroom.name}...');
+
+    final route = await _routeService.getRoute(start, classroom.location);
+
+    if (route == null) {
+      _showErrorSnackbar('No se pudo calcular la ruta');
+      return;
+    }
+
+    setState(() {
+      _routePoints = route.points;
+      _currentRoute = route;
+      _isNavigating = true;
+      _selectedLocation = pabellon;
+    });
+
+    final bounds = LatLngBounds.fromPoints(route.points);
+    _mapController.fitBounds(
+      bounds,
+      options: const FitBoundsOptions(padding: EdgeInsets.all(60)),
+    );
+
+    _showSuccessSnackbar('Navegación hacia ${classroom.name}');
   }
 
   void _showArrivalDialog(String locationName) {
@@ -732,15 +967,10 @@ class _CampusMapWidgetState extends State<CampusMapWidget>
     );
   }
 
-  // ============================================================================
-  // BUILD
-  // ============================================================================
-
   @override
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        // Mapa
         FlutterMap(
           mapController: _mapController,
           options: MapOptions(
@@ -772,7 +1002,6 @@ class _CampusMapWidgetState extends State<CampusMapWidget>
               ),
             MarkerLayer(
               markers: [
-                // Marcador de Tecsup - Entrada Principal
                 Marker(
                   point: _tecsupLocation,
                   width: 30,
@@ -837,8 +1066,6 @@ class _CampusMapWidgetState extends State<CampusMapWidget>
                     ),
                   ),
                 ),
-
-                // Marcadores de ubicaciones
                 for (final location in _locations)
                   Marker(
                     point: location.location,
@@ -850,8 +1077,6 @@ class _CampusMapWidgetState extends State<CampusMapWidget>
                       onTap: () => _selectLocation(location),
                     ),
                   ),
-
-                // Marcador de posición actual
                 if (_currentPosition != null)
                   Marker(
                     point: _currentPosition!,
@@ -863,8 +1088,6 @@ class _CampusMapWidgetState extends State<CampusMapWidget>
             ),
           ],
         ),
-
-        // Header con búsqueda
         Positioned(
           top: 0,
           left: 0,
@@ -876,8 +1099,6 @@ class _CampusMapWidgetState extends State<CampusMapWidget>
                 setState(() => _showLocationsList = !_showLocationsList),
           ),
         ),
-
-        // Panel de navegación activa
         if (_isNavigating && _currentRoute != null)
           Positioned(
             bottom: 100,
@@ -885,12 +1106,9 @@ class _CampusMapWidgetState extends State<CampusMapWidget>
             right: 16,
             child: _NavigationPanel(
               route: _currentRoute!,
-              destination: _selectedLocation!,
               onStop: _stopNavigation,
             ),
           ),
-
-        // Botones flotantes
         Positioned(
           bottom: 20,
           right: 20,
@@ -914,8 +1132,6 @@ class _CampusMapWidgetState extends State<CampusMapWidget>
             ],
           ),
         ),
-
-        // Lista de ubicaciones
         if (_showLocationsList)
           Positioned(
             top: 140,
@@ -1034,7 +1250,6 @@ class _LocationMarker extends StatelessWidget {
   });
 
   String _extractNumber(String name) {
-    // Extrae el número del pabellón (ej: "Pabellón 6B" -> "6B")
     final match = RegExp(r'(\d+[A-Z]?)', caseSensitive: false).firstMatch(name);
     return match?.group(0) ?? '';
   }
@@ -1138,11 +1353,13 @@ class _LocationDetailsSheet extends StatelessWidget {
   final CampusLocation location;
   final RouteResult? currentRoute;
   final VoidCallback onNavigate;
+  final Function(Classroom)? onClassroomSelected;
 
   const _LocationDetailsSheet({
     required this.location,
     required this.currentRoute,
     required this.onNavigate,
+    this.onClassroomSelected,
   });
 
   @override
@@ -1163,7 +1380,6 @@ class _LocationDetailsSheet extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Imagen
           ClipRRect(
             borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
             child: Image.asset(
@@ -1221,7 +1437,46 @@ class _LocationDetailsSheet extends StatelessWidget {
                     ),
                   ],
                 ),
-                if (currentRoute != null) ...[
+                if (location.hasClassrooms) ...[
+                  const SizedBox(height: 20),
+                  const Divider(),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.meeting_room,
+                        color: Colors.grey[700],
+                        size: 20,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        'Salones disponibles (${location.classrooms!.length})',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.grey[800],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Container(
+                    constraints: const BoxConstraints(maxHeight: 250),
+                    child: ListView.builder(
+                      shrinkWrap: true,
+                      itemCount: location.classrooms!.length,
+                      itemBuilder: (context, index) {
+                        final classroom = location.classrooms![index];
+                        return _ClassroomListItem(
+                          classroom: classroom,
+                          onTap: () => onClassroomSelected?.call(classroom),
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                if (currentRoute != null && !location.hasClassrooms) ...[
                   const SizedBox(height: 20),
                   const Divider(),
                   const SizedBox(height: 16),
@@ -1253,7 +1508,11 @@ class _LocationDetailsSheet extends StatelessWidget {
                   child: ElevatedButton.icon(
                     onPressed: onNavigate,
                     icon: const Icon(Icons.navigation),
-                    label: const Text('Iniciar Navegación'),
+                    label: Text(
+                      location.hasClassrooms
+                          ? 'Ir al Pabellón'
+                          : 'Iniciar Navegación',
+                    ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF0D47A1),
                       foregroundColor: Colors.white,
@@ -1269,6 +1528,90 @@ class _LocationDetailsSheet extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _ClassroomListItem extends StatelessWidget {
+  final Classroom classroom;
+  final VoidCallback onTap;
+
+  const _ClassroomListItem({required this.classroom, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Colors.blue.withOpacity(0.05),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: Colors.blue.withOpacity(0.2)),
+        ),
+        child: Row(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: Image.asset(
+                classroom.imagePath ?? 'assets/images/default.png',
+                width: 60,
+                height: 60,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) {
+                  return Container(
+                    width: 60,
+                    height: 60,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF0D47A1).withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: const Icon(
+                      Icons.room,
+                      color: Color(0xFF0D47A1),
+                      size: 30,
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    classroom.name,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    classroom.description,
+                    style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    classroom.floor,
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: Colors.grey[500],
+                      fontStyle: FontStyle.italic,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.navigation, color: Color(0xFF0D47A1), size: 20),
+          ],
+        ),
       ),
     );
   }
@@ -1318,14 +1661,9 @@ class _InfoCard extends StatelessWidget {
 
 class _NavigationPanel extends StatelessWidget {
   final RouteResult route;
-  final CampusLocation destination;
   final VoidCallback onStop;
 
-  const _NavigationPanel({
-    required this.route,
-    required this.destination,
-    required this.onStop,
-  });
+  const _NavigationPanel({required this.route, required this.onStop});
 
   @override
   Widget build(BuildContext context) {
@@ -1373,7 +1711,7 @@ class _NavigationPanel extends StatelessWidget {
                       style: TextStyle(color: Colors.white70, fontSize: 12),
                     ),
                     Text(
-                      destination.name,
+                      route.destinoNombre ?? 'Destino',
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 18,
